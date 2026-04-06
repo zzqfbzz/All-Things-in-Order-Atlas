@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万物归序图鉴 - 物品列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .sidebar ul li a:hover {
+            background-color: #555;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        .header {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .user-info a {
+            color: #333;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            font-size: 14px;
+        }
+        .content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .content h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .items-table th,
+        .items-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .items-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .items-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        /* 移动端卡片样式 */
+        .mobile-view {
+            display: none;
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .item-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .item-image {
+            height: 150px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .no-image {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .item-info {
+            padding: 15px;
+        }
+        
+        .item-info h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .item-details {
+            margin-bottom: 15px;
+        }
+        
+        .item-details p {
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 分页导航样式 */
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .ellipsis {
+            margin: 0 5px;
+            color: #666;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .header {
+                padding: 10px 15px;
+            }
+            .main-content {
+                padding: 10px;
+            }
+            .content {
+                padding: 10px;
+            }
+            /* 切换显示方式 */
+            .desktop-view {
+                display: none;
+            }
+            .mobile-view {
+                display: block;
+            }
+            /* 图片查看模态框 */
+            #imageModal {
+                z-index: 10000;
+            }
+            #modalImage {
+                max-width: 95%;
+                max-height: 95%;
+            }
+            /* 编辑模态框 */
+            #editModal {
+                z-index: 10000;
+            }
+            #editModal > div {
+                margin: 5% auto;
+                width: 95%;
+                max-width: 400px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 14px;
+            }
+            .user-info span {
+                display: none;
+            }
+            .content h2 {
+                font-size: 14px;
+            }
+            .item-info h3 {
+                font-size: 15px;
+            }
+            .item-details p {
+                font-size: 13px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .desktop-view {
+                display: block;
+            }
+            .mobile-view {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <h2>万物归序图鉴</h2>
+            <ul>
+                <li><a href="/index">仪表盘</a></li>
+                <li><a href="/items/list" style="background-color: #555;">物品列表</a></li>
+                <li><a href="/items">物品管理</a></li>
+                <li><a href="/settings">其他设置</a></li>
+            </ul>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                <h1>物品列表</h1>
+                <div class="user-info">
+                    <span>欢迎，管理员</span>
+                    <a href="/">退出登录</a>
+                </div>
+            </div>
+            <div class="content">
+                <h2>所有物品</h2>
+                <!-- 桌面端表格 -->
+                <div class="desktop-view">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>图片</th>
+                                <th>名称</th>
+                                <th>数量</th>
+                                <th>标签</th>
+                                <th>位置</th>
+                                <th>描述</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.id }}</td>
+                                <td>
+                                    {% if item.image %}
+                                    <img src="{{ item.image }}" width="50" height="50" alt="{{ item.name }}" style="cursor: pointer;" onclick="showImage('{{ item.image }}')">
+                                    {% else %}
+                                    <span>-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.tags or '-' }}</td>
+                                <td>{{ item.location or '-' }}</td>
+                                <td>{{ item.description or '-' }}</td>
+                                <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('edit_item', id=item.id) }}" class="btn btn-secondary">编辑</a>
+                                        <button class="btn btn-danger" onclick="showDeleteConfirm({{ item.id }})">删除</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- 移动端卡片 -->
+                <div class="mobile-view">
+                    <div class="items-grid">
+                        {% for item in items %}
+                        <div class="item-card">
+                            <div class="item-image">
+                                {% if item.image %}
+                                <img src="{{ item.image }}" alt="{{ item.name }}" style="cursor: pointer;" onclick="showImage('{{ item.image }}')">
+                                {% else %}
+                                <div class="no-image">无图片</div>
+                                {% endif %}
+                            </div>
+                            <div class="item-info">
+                                <h3>{{ item.name }}</h3>
+                                <div class="item-details">
+                                    <p><strong>数量:</strong> {{ item.quantity }}</p>
+                                    <p><strong>标签:</strong> {{ item.tags or '-' }}</p>
+                                    <p><strong>位置:</strong> {{ item.location or '-' }}</p>
+                                    <p><strong>描述:</strong> {{ item.description or '-' }}</p>
+                                    <p><strong>创建时间:</strong> {{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                </div>
+                                <div class="item-actions">
+                                    <a href="{{ url_for('edit_item', id=item.id) }}" class="btn btn-secondary">编辑</a>
+                                    <button class="btn btn-danger" onclick="showDeleteConfirm({{ item.id }})">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <!-- 分页导航 -->
+                <div class="pagination">
+                    {% if pagination.has_prev %}
+                    <a href="{{ url_for('items_list', page=pagination.prev_num) }}" class="btn btn-secondary">上一页</a>
+                    {% endif %}
+                    {% for page_num in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                    {% if page_num == pagination.page %}
+                    <a href="{{ url_for('items_list', page=page_num) }}" class="btn btn-primary">{{ page_num }}</a>
+                    {% else %}
+                    <a href="{{ url_for('items_list', page=page_num) }}" class="btn btn-secondary">{{ page_num }}</a>
+                    {% endif %}
+                    {% else %}
+                    <span class="ellipsis">...</span>
+                    {% endif %}
+                    {% endfor %}
+                    {% if pagination.has_next %}
+                    <a href="{{ url_for('items_list', page=pagination.next_num) }}" class="btn btn-secondary">下一页</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // 点击侧边栏外部关闭侧边栏
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (sidebar.classList.contains('active') && 
+                !sidebar.contains(event.target) && 
+                !menuBtn.contains(event.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // 点击侧边栏内的链接后关闭侧边栏
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            link.addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.remove('active');
+            });
+        });
+    </script>
+    
+    <!-- 图片查看模态框 -->
+    <div id="imageModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.9);">
+        <span class="close" style="position: absolute; top: 15px; right: 35px; color: #f1f1f1; font-size: 40px; font-weight: bold; cursor: pointer;" onclick="closeImage()">&times;</span>
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+            <img class="modal-content" id="modalImage" style="max-width: 90%; max-height: 90%;">
+        </div>
+    </div>
+    
+    <script>
+        function showImage(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = 'block';
+            modalImg.src = imageSrc;
+        }
+        
+        function closeImage() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+        
+        // 点击任意地方关闭图片查看
+        document.getElementById('imageModal').addEventListener('click', function(event) {
+            closeImage();
+        });
+        
+        // 防止点击图片时关闭
+        document.getElementById('modalImage').addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+    </script>
+    
+    <!-- 编辑物品模态框 -->
+    <div id="editModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.9);">
+        <div style="background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 500px;">
+            <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closeEditModal()">&times;</span>
+            <h2>编辑物品</h2>
+            <form id="editForm" method="post" enctype="multipart/form-data">
+                <input type="hidden" id="editId" name="id">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editName">物品名称</label>
+                    <input type="text" id="editName" name="name" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editImage">图片</label>
+                    <input type="file" id="editImage" name="image" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editTags">标签 (用空格分隔)</label>
+                    <input type="text" id="editTags" name="tags" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editCategory">分类</label>
+                    <select id="editCategory" name="category" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">请选择分类</option>
+                        <option value="electronics">电子产品</option>
+                        <option value="furniture">家具</option>
+                        <option value="clothing">服装</option>
+                        <option value="books">书籍</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editLocation">位置</label>
+                    <input type="text" id="editLocation" name="location" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editDescription">描述</label>
+                    <textarea id="editDescription" name="description" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; min-height: 100px;"></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="editQuantity">数量</label>
+                    <input type="number" id="editQuantity" name="quantity" min="1" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; background-color: #4CAF50; color: white;">保存修改</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function editItem(id) {
+            // 这里可以添加获取物品信息的逻辑
+            // 暂时先显示模态框
+            document.getElementById('editModal').style.display = 'block';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        function deleteItem(id) {
+            if (confirm('确定要删除这个物品吗？')) {
+                // 这里可以添加删除物品的逻辑
+                alert('物品已删除');
+                // 刷新页面
+                location.reload();
+            }
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const imageModal = document.getElementById('imageModal');
+            const editModal = document.getElementById('editModal');
+            if (event.target == imageModal) {
+                closeImage();
+            } else if (event.target == editModal) {
+                closeEditModal();
+            }
+        }
+    </script>
+    
+    <!-- 删除确认模态框 -->
+    <div id="deleteModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5);">
+        <div style="background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 400px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+            <h2 style="margin-bottom: 20px; color: #333;">确认删除</h2>
+            <p style="margin-bottom: 20px; color: #666;">确定要删除这个物品吗？此操作不可撤销。</p>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button onclick="closeDeleteModal()" class="btn btn-secondary">取消</button>
+                <a id="deleteConfirmBtn" href="" class="btn btn-danger">删除</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let deleteItemId = 0;
+        
+        function showDeleteConfirm(id) {
+            deleteItemId = id;
+            const modal = document.getElementById('deleteModal');
+            const confirmBtn = document.getElementById('deleteConfirmBtn');
+            confirmBtn.href = '/items/delete/' + id;
+            modal.style.display = 'block';
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const deleteModal = document.getElementById('deleteModal');
+            const imageModal = document.getElementById('imageModal');
+            const editModal = document.getElementById('editModal');
+            if (event.target == deleteModal) {
+                closeDeleteModal();
+            } else if (event.target == imageModal) {
+                closeImage();
+            } else if (event.target == editModal) {
+                closeEditModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万物归序图鉴 - 编辑物品</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .sidebar ul li a:hover {
+            background-color: #555;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        .header {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .user-info a {
+            color: #333;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            font-size: 14px;
+        }
+        .content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .content h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .header {
+                padding: 10px 15px;
+            }
+            .main-content {
+                padding: 15px;
+            }
+            .content {
+                padding: 15px;
+            }
+            .form-group {
+                margin-bottom: 12px;
+            }
+            .form-group label {
+                font-size: 13px;
+            }
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 13px;
+                padding: 6px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 8px 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 16px;
+            }
+            .user-info span {
+                display: none;
+            }
+            .content h2 {
+                font-size: 16px;
+            }
+            .form-group {
+                margin-bottom: 10px;
+            }
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 12px;
+                padding: 5px;
+            }
+            .btn {
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <h2>万物归序图鉴</h2>
+            <ul>
+                <li><a href="/index">仪表盘</a></li>
+                <li><a href="/items/list">物品列表</a></li>
+                <li><a href="/items">物品管理</a></li>
+                <li><a href="/settings">其他设置</a></li>
+            </ul>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                <h1>编辑物品</h1>
+                <div class="user-info">
+                    <span>欢迎，管理员</span>
+                    <a href="/">退出登录</a>
+                </div>
+            </div>
+            <div class="content">
+                {% if error %}
+                <div class="error-message" style="background-color: #ffebee; color: #c62828; padding: 10px; border-radius: 4px; margin-bottom: 15px;">{{ error }}</div>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data" id="edit-item-form">
+                    <input type="hidden" name="id" value="{{ item.id }}">
+                    <div class="form-group">
+                        <label for="name">物品名称</label>
+                        <input type="text" id="name" name="name" value="{{ item.name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">图片</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                        <div style="color: #666; font-size: 12px; margin-top: 5px;">请使用常见图片格式（如JPG、PNG），其他格式可能会出问题</div>
+                        <div id="image-preview" style="margin-top: 10px;"></div>
+                        {% if item.image %}
+                        <p style="margin-top: 10px;">当前图片:</p>
+                        <img src="{{ item.image }}" width="100" height="100" alt="{{ item.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">数量</label>
+                        <input type="number" id="quantity" name="quantity" min="1" value="{{ item.quantity }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tags">标签 (用空格分隔)</label>
+                        <input type="text" id="tags" name="tags" value="{{ item.tags }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">位置</label>
+                        <select id="location" name="location" required>
+                            <option value="">请选择位置</option>
+                            {% for location in locations %}
+                            <option value="{{ location.name }}" {% if item.location == location.name %}selected{% endif %}>{{ location.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">描述</label>
+                        <textarea id="description" name="description">{{ item.description }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                    <a href="{{ url_for('items_list') }}" class="btn btn-secondary" style="margin-left: 10px;">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // 点击侧边栏外部关闭侧边栏
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (sidebar.classList.contains('active') && 
+                !sidebar.contains(event.target) && 
+                !menuBtn.contains(event.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // 点击侧边栏内的链接后关闭侧边栏
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            link.addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.remove('active');
+            });
+        });
+        
+        // 处理图片选择和预览
+        const imageInput = document.getElementById('image');
+        const imagePreview = document.getElementById('image-preview');
+        
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            imagePreview.innerHTML = '';
+            
+            // 显示图片预览
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.style.maxWidth = '200px';
+            img.style.maxHeight = '200px';
+            imagePreview.appendChild(img);
+        });
+    </script>
+</body>
+</html>
